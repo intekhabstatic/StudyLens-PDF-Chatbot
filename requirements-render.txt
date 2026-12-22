@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+pypdf
+pydantic
+langchain-community
+langchain-text-splitters
+faiss-cpu
+numpy
+onnxruntime
+tokenizers
+huggingface-hub
+llama-cpp-python==0.3.38

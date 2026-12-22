@@ -15,11 +15,11 @@ Open http://127.0.0.1:8010. The embedding model and Qwen chat model download on 
 
 ## Render
 
-Connect this repository as a Blueprint using render.yaml. The configuration selects the free web service plan and installs CPU PyTorch. No API key is required for the public model downloads. The free instance has limited memory and CPU, and model loading may exceed its resources. Check the service logs after testing a question.
+Connect this repository as a Blueprint using render.yaml. The configuration selects the free web service plan and downloads quantized models during the build. The hosted build uses ONNX MiniLM embeddings and SmolLM2-360M-Instruct Q4_0 through llama.cpp to reduce memory use. The desktop build retains Qwen and Hugging Face Transformers. No API key is required for these public models. Check the service logs after testing a question.
 
 Hosted mode uses a secure, HTTP-only browser cookie to isolate conversations. Clearing the cookie loses access to that browser's history. Free Render filesystems are ephemeral, so PDFs and chats can disappear on restart or redeploy. For durable hosted history, use a paid persistent disk and set STUDYLENS_DB_PATH to a path on that disk. Model caches also disappear on restart unless persisted.
 
-The app uses sentence-transformers/all-MiniLM-L6-v2 for embeddings and Qwen/Qwen2.5-0.5B-Instruct for generation. Answers can be inaccurate. Verify the retrieved passages.
+The local app uses sentence-transformers/all-MiniLM-L6-v2 for embeddings and Qwen/Qwen2.5-0.5B-Instruct for generation. The hosted model is smaller and may give less accurate answers. Verify the retrieved passages.
 
 ## Files
 

@@ -18,7 +18,6 @@ from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_community.vectorstores import FAISS
-from langchain_huggingface import ChatHuggingFace, HuggingFaceEmbeddings, HuggingFacePipeline
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
@@ -110,21 +109,31 @@ def create_chat(doc_id, request):
 def get_embeddings():
     global embeddings
     if embeddings is None:
-        embeddings = HuggingFaceEmbeddings(
-            model_name=EMBED_MODEL, model_kwargs={"device": "cpu"},
-            encode_kwargs={"normalize_embeddings": True}
-        )
+        if private_sessions:
+            from hosted_models import OnnxEmbeddings
+            embeddings = OnnxEmbeddings()
+        else:
+            from langchain_huggingface import HuggingFaceEmbeddings
+            embeddings = HuggingFaceEmbeddings(
+                model_name=EMBED_MODEL, model_kwargs={"device": "cpu"},
+                encode_kwargs={"normalize_embeddings": True}
+            )
     return embeddings
 
 
 def get_chain():
     global chain
     if chain is None:
-        local_llm = HuggingFacePipeline.from_model_id(
-            model_id=CHAT_MODEL, task="text-generation", device=-1, batch_size=1,
-            pipeline_kwargs={"max_new_tokens": 180, "do_sample": False, "return_full_text": False}
-        )
-        chain = prompt | ChatHuggingFace(llm=local_llm)
+        if private_sessions:
+            from hosted_models import make_chat_model
+            chain = prompt | make_chat_model()
+        else:
+            from langchain_huggingface import ChatHuggingFace, HuggingFacePipeline
+            local_llm = HuggingFacePipeline.from_model_id(
+                model_id=CHAT_MODEL, task="text-generation", device=-1, batch_size=1,
+                pipeline_kwargs={"max_new_tokens": 180, "do_sample": False, "return_full_text": False}
+            )
+            chain = prompt | ChatHuggingFace(llm=local_llm)
     return chain
 
 
@@ -269,9 +278,11 @@ def chat(body: Question, request: Request):
     try:
         store = get_store(conversation["document_id"])
         with model_lock:
-            docs = store.similarity_search(question, k=4)
+            docs = store.similarity_search(question, k=3 if private_sessions else 4)
             context = "\n\n".join(f"[Page {d.metadata['page']}] {d.page_content}" for d in docs)
-            answer = get_chain().invoke({"context": context, "question": question, "history": history}).content
+            answer = get_chain().invoke({"context": context[:3600] if private_sessions else context,
+                                         "question": question,
+                                         "history": history[-4:] if private_sessions else history}).content
         sources = [{"page": d.metadata["page"], "text": d.page_content} for d in docs]
         if not storage.save_exchange(body.conversation_id, question, answer, sources):
             raise HTTPException(404, "Conversation was deleted.")
@@ -285,7 +296,8 @@ def chat(body: Question, request: Request):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ready", "embedding_model": EMBED_MODEL, "chat_model": CHAT_MODEL}
+    return {"status": "ready", "embedding_model": EMBED_MODEL,
+            "chat_model": "SmolLM2-360M-Instruct Q4_0" if private_sessions else CHAT_MODEL}
 
 
 app.mount("/", StaticFiles(directory=ROOT / "static", html=True), name="frontend")
