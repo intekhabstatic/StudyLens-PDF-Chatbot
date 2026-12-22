@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StudyLens PDF Assistant</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><div class="brand"><span class="logo">S</span> StudyLens</div><span class="badge">PDF assistant</span></header>
+  <main>
+    <aside>
+      <button id="new" class="new">＋ New chat</button>
+      <p class="eyebrow">PREVIOUS CHATS</p>
+      <nav id="conversations" aria-label="Previous conversations"></nav>
+      <div class="upload-area">
+        <p class="eyebrow">ADD A DOCUMENT</p>
+        <label class="drop" for="file" id="drop"><b>Choose a PDF</b><span>or drag and drop here</span><small>Up to 30 MB · 1,000 pages</small></label>
+        <input type="file" id="file" accept=".pdf,application/pdf" hidden>
+        <p class="note">Chats are private to this browser. Free hosting may clear saved files after a restart. Scanned pages require OCR.</p>
+      </div>
+    </aside>
+    <section class="chat">
+      <div class="hero"><p class="eyebrow">RETRIEVAL AUGMENTED GENERATION</p><h1>Ask your PDF</h1><p>Get answers from your document and continue previous conversations.</p></div>
+      <div id="doc" class="doc">No conversation selected</div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <form id="form"><div class="input-row"><input id="question" placeholder="Ask a question about your PDF…" maxlength="2000" disabled><button id="send" disabled>Send</button></div>
+      <small id="hint">Upload a PDF or open a previous chat.</small></form>
+    </section>
+  </main>
+</body>
+</html>

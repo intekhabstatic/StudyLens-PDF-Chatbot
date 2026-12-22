@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: studylens-pdf-chatbot
+    runtime: python
+    plan: free
+    buildCommand: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: STUDYLENS_PRIVATE_SESSIONS
+        value: "1"
+      - key: HF_HOME
+        value: /tmp/huggingface
+      - key: STUDYLENS_DB_PATH
+        value: /tmp/studylens.sqlite3
