@@ -1,5 +1,7 @@
 # StudyLens PDF Chatbot
 
+**Live demo:** [Open StudyLens PDF Chatbot](https://studylens-pdf-chatbot.onrender.com)
+
 Ask questions about text-based PDFs using LangChain, FAISS, FastAPI and a local Qwen model. The browser displays retrieved passages and provides a conversation sidebar.
 
 ## Run locally
