@@ -19,16 +19,15 @@ class OnnxEmbeddings(Embeddings):
             str(ROOT / "embedding/onnx/model_quint8_avx2.onnx"),
             sess_options=options, providers=["CPUExecutionProvider"])
         self.tokenizer = Tokenizer.from_file(str(ROOT / "embedding/tokenizer.json"))
-        self.tokenizer.enable_truncation(max_length=256)
-        self.tokenizer.enable_padding()
 
     def embed_documents(self, texts):
         result = []
         for start in range(0, len(texts), 8):
-            encoded = self.tokenizer.encode_batch(texts[start:start + 8])
-            ids = np.array([e.ids for e in encoded], dtype=np.int64)
-            mask = np.array([e.attention_mask for e in encoded], dtype=np.int64)
-            types = np.array([e.type_ids for e in encoded], dtype=np.int64)
+            encoded = [self.tokenizer.encode(t).ids[:256] for t in texts[start:start + 8]]
+            length = max(len(e) for e in encoded)
+            ids = np.array([e + [0] * (length - len(e)) for e in encoded], dtype=np.int64)
+            mask = np.array([[1] * len(e) + [0] * (length - len(e)) for e in encoded], dtype=np.int64)
+            types = np.zeros_like(ids)
             inputs = {"input_ids": ids, "attention_mask": mask, "token_type_ids": types}
             hidden = self.session.run(None, {i.name: inputs[i.name] for i in self.session.get_inputs()})[0]
             weights = mask[..., None].astype(np.float32)

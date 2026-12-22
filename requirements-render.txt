@@ -8,6 +8,6 @@ langchain-text-splitters
 faiss-cpu
 numpy
 onnxruntime
-tokenizers
+tokenizers==0.23.3
 huggingface-hub
 llama-cpp-python==0.3.38
